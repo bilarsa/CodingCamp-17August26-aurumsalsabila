@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Tracker</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- ───────────────────────── HEADER ───────────────────────── -->
+    <header class="header">
+      <div class="header__inner">
+        <div class="header__brand">
+          <span class="header__icon">💰</span>
+          <h1 class="header__title">Finance Tracker</h1>
+        </div>
+        <button class="btn-theme" id="themeToggle" aria-label="Toggle dark/light mode">
+          <span class="btn-theme__icon" id="themeIcon">🌙</span>
+          <span class="btn-theme__label" id="themeLabel">Dark Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ─────────────────────── SUMMARY CARDS ─────────────────── -->
+      <section class="summary" aria-label="Balance summary">
+        <div class="card card--balance">
+          <p class="card__label">Total Balance</p>
+          <p class="card__amount" id="totalBalance">Rp 0</p>
+        </div>
+        <div class="card card--income">
+          <p class="card__label">Total Income</p>
+          <p class="card__amount" id="totalIncome">Rp 0</p>
+        </div>
+        <div class="card card--expense">
+          <p class="card__label">Total Expenses</p>
+          <p class="card__amount" id="totalExpense">Rp 0</p>
+        </div>
+      </section>
+
+      <!-- ──────────────────── SPENDING LIMIT BANNER ──────────────── -->
+      <div class="limit-banner hidden" id="limitBanner" role="alert">
+        ⚠️ You have exceeded your monthly spending limit!
+      </div>
+
+      <div class="content-grid">
+        <!-- ──────────────────── LEFT COLUMN ──────────────────────── -->
+        <div class="left-column">
+          <!-- ADD TRANSACTION FORM -->
+          <section class="panel" aria-labelledby="formHeading">
+            <h2 class="panel__title" id="formHeading">Add Transaction</h2>
+
+            <form id="transactionForm" novalidate>
+              <div class="form-group">
+                <label for="description">Description</label>
+                <input
+                  type="text"
+                  id="description"
+                  placeholder="e.g. Grocery shopping"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="amount">Amount (Rp)</label>
+                  <input
+                    type="number"
+                    id="amount"
+                    placeholder="0"
+                    min="1"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="type">Type</label>
+                  <select id="type">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="category">Category</label>
+                  <select id="category"></select>
+                </div>
+                <div class="form-group">
+                  <label for="date">Date</label>
+                  <input type="date" id="date" required />
+                </div>
+              </div>
+
+              <p class="form-error hidden" id="formError" role="alert"></p>
+              <button type="submit" class="btn btn--primary btn--full">
+                + Add Transaction
+              </button>
+            </form>
+          </section>
+
+          <!-- MANAGE CATEGORIES -->
+          <section class="panel" aria-labelledby="catHeading">
+            <h2 class="panel__title" id="catHeading">Manage Categories</h2>
+
+            <div class="category-add">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="newCatName">Category Name</label>
+                  <input
+                    type="text"
+                    id="newCatName"
+                    placeholder="e.g. Health"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="newCatType">For</label>
+                  <select id="newCatType">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                    <option value="both">Both</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn--secondary btn--full" id="addCategoryBtn">
+                + Add Category
+              </button>
+            </div>
+
+            <ul class="category-list" id="categoryList" aria-label="Category list"></ul>
+          </section>
+
+          <!-- SPENDING LIMIT -->
+          <section class="panel" aria-labelledby="limitHeading">
+            <h2 class="panel__title" id="limitHeading">Monthly Spending Limit</h2>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="spendingLimit">Limit (Rp)</label>
+                <input
+                  type="number"
+                  id="spendingLimit"
+                  placeholder="0"
+                  min="0"
+                />
+              </div>
+              <div class="form-group form-group--align-end">
+                <button class="btn btn--secondary" id="saveLimitBtn">Save Limit</button>
+              </div>
+            </div>
+            <p class="limit-info" id="limitInfo"></p>
+          </section>
+        </div>
+
+        <!-- ──────────────────── RIGHT COLUMN ─────────────────────── -->
+        <div class="right-column">
+          <!-- TRANSACTION LIST -->
+          <section class="panel" aria-labelledby="listHeading">
+            <div class="panel__header">
+              <h2 class="panel__title" id="listHeading">Transactions</h2>
+              <div class="controls">
+                <select id="filterType" aria-label="Filter by type">
+                  <option value="all">All Types</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+                <select id="filterCategory" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                </select>
+                <select id="sortBy" aria-label="Sort transactions">
+                  <option value="date-desc">Newest First</option>
+                  <option value="date-asc">Oldest First</option>
+                  <option value="amount-desc">Amount: High → Low</option>
+                  <option value="amount-asc">Amount: Low → High</option>
+                  <option value="category-asc">Category: A → Z</option>
+                </select>
+              </div>
+            </div>
+
+            <ul class="transaction-list" id="transactionList" aria-label="Transaction history">
+              <li class="empty-state" id="emptyState">
+                <span class="empty-state__icon">📭</span>
+                <p>No transactions yet. Add one above!</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- ─────────────────────── DELETE MODAL ────────────────────── -->
+    <div class="modal-overlay hidden" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal">
+        <h3 class="modal__title" id="modalTitle">Delete Transaction</h3>
+        <p class="modal__body">Are you sure you want to delete this transaction? This action cannot be undone.</p>
+        <div class="modal__actions">
+          <button class="btn btn--ghost" id="cancelDelete">Cancel</button>
+          <button class="btn btn--danger" id="confirmDelete">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
